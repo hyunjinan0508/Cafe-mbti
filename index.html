@@ -120,22 +120,7 @@
   .restart-btn { width: 100%; padding: 14px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--card); font-size: 0.9rem; font-family: 'Noto Sans KR', sans-serif; cursor: pointer; color: var(--muted); font-weight: 500; transition: all 0.15s; margin-bottom: 1rem; }
   .restart-btn:hover { border-color: var(--accent2); color: var(--accent); }
 
-  /* Ranking */
-  .ranking-section { background: var(--card); border-radius: 20px; border: 1px solid var(--border); padding: 1.5rem 1.8rem; box-shadow: 0 4px 24px rgba(107,79,58,0.07); margin-bottom: 1rem; }
-  .ranking-title { font-size: 1rem; font-weight: 700; color: var(--accent); margin-bottom: 0.3rem; }
-  .ranking-sub { font-size: 0.78rem; color: var(--muted); margin-bottom: 1.2rem; }
-  .ranking-list { display: flex; flex-direction: column; gap: 10px; }
-  .ranking-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--bg); border-radius: 12px; border: 1px solid var(--border); }
-  .ranking-item.me { background: var(--selected-bg); border-color: var(--selected-border); }
-  .rank-num { font-size: 0.75rem; font-weight: 700; color: var(--muted); min-width: 20px; text-align: center; }
-  .rank-emoji { font-size: 1.3rem; }
-  .rank-info { flex: 1; }
-  .rank-name { font-size: 0.9rem; font-weight: 700; color: var(--text); }
-  .rank-name.me-name { color: var(--accent); }
-  .rank-type-label { font-size: 0.75rem; color: var(--muted); }
-  .rank-badge { font-size: 0.72rem; font-weight: 700; letter-spacing: 1px; color: var(--accent); background: var(--accent3); padding: 3px 10px; border-radius: 99px; white-space: nowrap; }
-  .ranking-loading { text-align: center; padding: 1.5rem; color: var(--muted); font-size: 0.85rem; }
-  .ranking-empty { text-align: center; padding: 1.5rem; color: var(--muted); font-size: 0.85rem; }
+
 
   .toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--accent); color: white; font-size: 0.85rem; padding: 10px 20px; border-radius: 99px; opacity: 0; transition: all 0.3s; pointer-events: none; white-space: nowrap; font-family: 'Noto Sans KR', sans-serif; }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -220,14 +205,6 @@
     </div>
     <div class="axis-grid" id="r-axes"></div>
     <div class="tags-row" id="r-tags"></div>
-
-    <!-- Ranking -->
-    <div class="ranking-section" id="rankingSection">
-      <div class="ranking-title">☕ 우리 조 카페 유형 모아보기</div>
-      <div class="ranking-sub">테스트를 완료한 친구들의 유형이에요</div>
-      <div class="ranking-list" id="rankingList">
-        <div class="ranking-loading">불러오는 중...</div>
-      </div>
     </div>
 
     <div class="share-row">
@@ -241,7 +218,6 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const STORAGE_KEY = "cafe-mbti-results-v1";
 
 const questions = [
   { text: "카페에 가는 주된 이유는 무엇인가요?", axis: "P", axisName: "이용 목적",
@@ -380,64 +356,9 @@ async function showResult() {
   document.getElementById("quiz").style.display = "none";
   document.getElementById("result").style.display = "block";
 
-  await saveAndLoadRanking();
 }
 
-async function saveAndLoadRanking() {
-  document.getElementById("rankingList").innerHTML = '<div class="ranking-loading">저장 중...</div>';
-  try {
-    // 저장
-    await window.storage.set(`result:${userName}`, JSON.stringify({
-      name: userName,
-      type: finalType,
-      emoji: results[finalType].emoji,
-      title: results[finalType].title,
-      time: Date.now()
-    }), true);
-  } catch(e) {}
-  await loadRanking();
-}
 
-async function loadRanking() {
-  document.getElementById("rankingList").innerHTML = '<div class="ranking-loading">불러오는 중...</div>';
-  try {
-    const keysResult = await window.storage.list("result:", true);
-    if (!keysResult || !keysResult.keys || keysResult.keys.length === 0) {
-      document.getElementById("rankingList").innerHTML = '<div class="ranking-empty">아직 테스트를 완료한 친구가 없어요 😢</div>';
-      return;
-    }
-    const entries = [];
-    for (const key of keysResult.keys) {
-      try {
-        const val = await window.storage.get(key, true);
-        if (val && val.value) {
-          const data = JSON.parse(val.value);
-          entries.push(data);
-        }
-      } catch(e) {}
-    }
-    entries.sort((a, b) => a.time - b.time);
-    if (entries.length === 0) {
-      document.getElementById("rankingList").innerHTML = '<div class="ranking-empty">아직 테스트를 완료한 친구가 없어요 😢</div>';
-      return;
-    }
-    document.getElementById("rankingList").innerHTML = entries.map((e, i) => {
-      const isMe = e.name === userName;
-      const r = results[e.type] || {};
-      return `<div class="ranking-item ${isMe ? 'me' : ''}">
-        <span class="rank-num">${i + 1}</span>
-        <span class="rank-emoji">${e.emoji || '☕'}</span>
-        <div class="rank-info">
-          <div class="rank-name ${isMe ? 'me-name' : ''}">${e.name}${isMe ? ' (나)' : ''}</div>
-          <div class="rank-type-label">${r.title || e.title || ''}</div>
-        </div>
-        <span class="rank-badge">${e.type}</span>
-      </div>`;
-    }).join("");
-  } catch(e) {
-    document.getElementById("rankingList").innerHTML = '<div class="ranking-empty">불러오기에 실패했어요 😢</div>';
-  }
-}
 
 function copyResult() {
   const url = window.location.href.split('?')[0];
