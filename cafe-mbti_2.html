@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>☕ 카페 MBTI 테스트</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #FBF8F3;
+    --card: #FFFFFF;
+    --accent: #6B4F3A;
+    --accent2: #C9956C;
+    --accent3: #E8D5C0;
+    --text: #2C1A0E;
+    --muted: #8C7B6E;
+    --border: #E5D9CC;
+    --selected-bg: #FFF4EB;
+    --selected-border: #C9956C;
+  }
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem 4rem;
+  }
+  .container { width: 100%; max-width: 520px; }
+  .logo { text-align: center; margin-bottom: 2rem; }
+  .logo-icon { font-size: 2.2rem; display: block; margin-bottom: 0.3rem; }
+  .logo-text { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--accent); letter-spacing: 1px; }
+  .logo-sub { font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem; letter-spacing: 2px; text-transform: uppercase; }
+
+  /* Name input */
+  .name-section {
+    margin-bottom: 1.5rem;
+  }
+  .name-label {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+    display: block;
+    font-weight: 500;
+  }
+  .name-input {
+    width: 100%;
+    padding: 13px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    font-size: 1rem;
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--card);
+    color: var(--text);
+    outline: none;
+    transition: border 0.15s;
+  }
+  .name-input:focus { border-color: var(--accent2); }
+  .name-input::placeholder { color: var(--muted); }
+
+  /* Team info */
+  .team-info { margin-top: 1.8rem; padding-top: 1.4rem; border-top: 1px solid var(--border); }
+  .team-course { font-size: 0.72rem; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 0.6rem; }
+  .team-members { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+  .team-member { font-size: 0.8rem; color: var(--accent); background: var(--accent3); padding: 4px 11px; border-radius: 99px; font-weight: 500; }
+
+  /* Intro */
+  .intro-card { background: var(--card); border-radius: 20px; border: 1px solid var(--border); padding: 2.5rem 2rem; text-align: center; box-shadow: 0 4px 24px rgba(107,79,58,0.07); }
+  .intro-card h1 { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--accent); margin-bottom: 0.8rem; line-height: 1.4; }
+  .intro-card p { font-size: 0.92rem; color: var(--muted); line-height: 1.8; margin-bottom: 1.5rem; }
+  .types-preview { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 1.5rem; }
+  .type-chip { background: var(--accent3); color: var(--accent); font-size: 0.75rem; font-weight: 700; padding: 5px 12px; border-radius: 99px; letter-spacing: 1px; }
+  .start-btn { width: 100%; padding: 15px; background: var(--accent); color: white; border: none; border-radius: 12px; font-size: 1rem; font-weight: 700; font-family: 'Noto Sans KR', sans-serif; cursor: pointer; transition: background 0.2s, transform 0.1s; letter-spacing: 0.5px; }
+  .start-btn:hover { background: #563E2C; }
+  .start-btn:active { transform: scale(0.98); }
+  .start-btn:disabled { background: var(--border); color: var(--muted); cursor: default; }
+
+  /* Quiz */
+  .quiz-section { display: none; }
+  .progress-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+  .progress-label { font-size: 0.78rem; color: var(--muted); font-weight: 500; letter-spacing: 1px; }
+  .progress-track { height: 5px; background: var(--border); border-radius: 99px; margin-bottom: 1.8rem; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent2), var(--accent)); border-radius: 99px; transition: width 0.4s cubic-bezier(.4,0,.2,1); }
+  .axis-tag { display: inline-block; font-size: 0.7rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; padding: 3px 10px; border-radius: 99px; background: var(--accent3); color: var(--accent); margin-bottom: 1rem; }
+  .q-card { background: var(--card); border-radius: 20px; border: 1px solid var(--border); padding: 2rem 1.8rem; box-shadow: 0 4px 24px rgba(107,79,58,0.07); margin-bottom: 1rem; }
+  .q-text { font-size: 1.1rem; font-weight: 700; line-height: 1.6; color: var(--text); margin-bottom: 1.5rem; }
+  .option-btn { display: flex; align-items: flex-start; gap: 12px; width: 100%; text-align: left; padding: 14px 16px; margin-bottom: 10px; background: var(--bg); border: 1.5px solid var(--border); border-radius: 12px; font-size: 0.92rem; font-family: 'Noto Sans KR', sans-serif; color: var(--text); cursor: pointer; transition: all 0.15s; line-height: 1.5; }
+  .option-btn:hover { background: var(--selected-bg); border-color: var(--accent2); }
+  .option-btn.selected { background: var(--selected-bg); border-color: var(--selected-border); border-width: 2px; color: var(--accent); }
+  .option-label { min-width: 22px; height: 22px; border-radius: 50%; background: var(--border); color: var(--muted); font-size: 0.72rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; transition: all 0.15s; }
+  .option-btn.selected .option-label { background: var(--accent2); color: white; }
+  .nav-row { display: flex; gap: 10px; margin-top: 0.5rem; }
+  .nav-btn { flex: 1; padding: 13px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--card); font-size: 0.9rem; font-family: 'Noto Sans KR', sans-serif; cursor: pointer; color: var(--muted); transition: all 0.15s; font-weight: 500; }
+  .nav-btn:hover:not(:disabled) { border-color: var(--accent2); color: var(--accent); }
+  .nav-btn:disabled { opacity: 0.35; cursor: default; }
+  .nav-btn.primary { background: var(--accent); color: white; border-color: var(--accent); font-weight: 700; }
+  .nav-btn.primary:hover:not(:disabled) { background: #563E2C; }
+
+  /* Result */
+  .result-section { display: none; }
+  .result-header { background: var(--card); border-radius: 20px; border: 1px solid var(--border); padding: 2rem 1.8rem; text-align: center; box-shadow: 0 4px 24px rgba(107,79,58,0.07); margin-bottom: 1rem; }
+  .result-eyebrow { font-size: 0.72rem; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 0.8rem; }
+  .result-type { font-family: 'Playfair Display', serif; font-size: 3rem; color: var(--accent); letter-spacing: 6px; margin-bottom: 0.5rem; }
+  .result-emoji { font-size: 2rem; margin-bottom: 0.8rem; display: block; }
+  .result-title { font-size: 1.2rem; font-weight: 700; color: var(--text); margin-bottom: 0.8rem; }
+  .result-desc { font-size: 0.88rem; color: var(--muted); line-height: 1.8; }
+  .axis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1rem; }
+  .axis-card { background: var(--card); border-radius: 14px; border: 1px solid var(--border); padding: 14px 16px; }
+  .axis-card-label { font-size: 0.7rem; color: var(--muted); letter-spacing: 0.5px; margin-bottom: 4px; }
+  .axis-card-val { font-size: 0.88rem; font-weight: 700; color: var(--accent); }
+  .axis-card-letter { font-size: 1.3rem; font-weight: 700; color: var(--accent2); float: right; margin-top: -2px; }
+  .tags-row { display: flex; flex-wrap: wrap; gap: 8px; padding: 1.2rem 1.5rem; background: var(--card); border-radius: 14px; border: 1px solid var(--border); margin-bottom: 1rem; }
+  .result-tag { font-size: 0.78rem; color: var(--muted); padding: 5px 12px; border-radius: 99px; background: var(--bg); border: 1px solid var(--border); }
+  .share-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .share-btn { padding: 13px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--card); font-size: 0.85rem; font-family: 'Noto Sans KR', sans-serif; cursor: pointer; color: var(--muted); transition: all 0.15s; font-weight: 500; }
+  .share-btn:hover { border-color: var(--accent2); color: var(--accent); }
+  .restart-btn { width: 100%; padding: 14px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--card); font-size: 0.9rem; font-family: 'Noto Sans KR', sans-serif; cursor: pointer; color: var(--muted); font-weight: 500; transition: all 0.15s; margin-bottom: 1rem; }
+  .restart-btn:hover { border-color: var(--accent2); color: var(--accent); }
+
+  /* Ranking */
+  .ranking-section { background: var(--card); border-radius: 20px; border: 1px solid var(--border); padding: 1.5rem 1.8rem; box-shadow: 0 4px 24px rgba(107,79,58,0.07); margin-bottom: 1rem; }
+  .ranking-title { font-size: 1rem; font-weight: 700; color: var(--accent); margin-bottom: 0.3rem; }
+  .ranking-sub { font-size: 0.78rem; color: var(--muted); margin-bottom: 1.2rem; }
+  .ranking-list { display: flex; flex-direction: column; gap: 10px; }
+  .ranking-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--bg); border-radius: 12px; border: 1px solid var(--border); }
+  .ranking-item.me { background: var(--selected-bg); border-color: var(--selected-border); }
+  .rank-num { font-size: 0.75rem; font-weight: 700; color: var(--muted); min-width: 20px; text-align: center; }
+  .rank-emoji { font-size: 1.3rem; }
+  .rank-info { flex: 1; }
+  .rank-name { font-size: 0.9rem; font-weight: 700; color: var(--text); }
+  .rank-name.me-name { color: var(--accent); }
+  .rank-type-label { font-size: 0.75rem; color: var(--muted); }
+  .rank-badge { font-size: 0.72rem; font-weight: 700; letter-spacing: 1px; color: var(--accent); background: var(--accent3); padding: 3px 10px; border-radius: 99px; white-space: nowrap; }
+  .ranking-loading { text-align: center; padding: 1.5rem; color: var(--muted); font-size: 0.85rem; }
+  .ranking-empty { text-align: center; padding: 1.5rem; color: var(--muted); font-size: 0.85rem; }
+
+  .toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--accent); color: white; font-size: 0.85rem; padding: 10px 20px; border-radius: 99px; opacity: 0; transition: all 0.3s; pointer-events: none; white-space: nowrap; font-family: 'Noto Sans KR', sans-serif; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 420px) {
+    body { padding: 1.2rem 0.8rem 3rem; }
+    .q-card, .intro-card, .result-header { padding: 1.5rem 1.2rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="logo">
+    <span class="logo-icon">☕</span>
+    <div class="logo-text">Café MBTI</div>
+    <div class="logo-sub">나의 카페 유형은?</div>
+  </div>
+
+  <!-- Intro -->
+  <div class="intro-card" id="intro">
+    <h1>나는 어떤 카페 유형일까?</h1>
+    <p>8가지 질문으로 알아보는 나의 카페 성향<br>총 16가지 유형 중 나의 타입을 찾아보세요 ☕</p>
+    <div class="types-preview">
+      <span class="type-chip">SFCR</span>
+      <span class="type-chip">SETD</span>
+      <span class="type-chip">CFTD</span>
+      <span class="type-chip">CETR</span>
+      <span class="type-chip">+ 12가지 더</span>
+    </div>
+    <div class="name-section">
+      <label class="name-label" for="nameInput">이름을 입력해주세요</label>
+      <input class="name-input" id="nameInput" type="text" placeholder="예) 홍길동" maxlength="10" oninput="checkName()" />
+    </div>
+    <button class="start-btn" id="startBtn" onclick="startQuiz()" disabled>테스트 시작하기 →</button>
+    <div class="team-info">
+      <div class="team-course">유초등연계교육론 · 2조</div>
+      <div class="team-members">
+        <span class="team-member">강중건</span>
+        <span class="team-member">김윤설</span>
+        <span class="team-member">안현진</span>
+        <span class="team-member">이지현</span>
+        <span class="team-member">정다흰</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiz -->
+  <div class="quiz-section" id="quiz">
+    <div class="progress-header">
+      <span class="progress-label" id="qnum">1 / 8</span>
+      <span class="progress-label" id="axis-name"></span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="pbar" style="width:0%"></div>
+    </div>
+    <div class="q-card">
+      <div class="axis-tag" id="axis-tag"></div>
+      <div class="q-text" id="qtext"></div>
+      <button class="option-btn" id="opt-a" onclick="selectOpt('a')">
+        <span class="option-label">A</span>
+        <span id="opt-a-text"></span>
+      </button>
+      <button class="option-btn" id="opt-b" onclick="selectOpt('b')">
+        <span class="option-label">B</span>
+        <span id="opt-b-text"></span>
+      </button>
+    </div>
+    <div class="nav-row">
+      <button class="nav-btn" id="prevBtn" onclick="goBack()">← 이전</button>
+      <button class="nav-btn primary" id="nextBtn" onclick="goNext()">다음 →</button>
+    </div>
+  </div>
+
+  <!-- Result -->
+  <div class="result-section" id="result">
+    <div class="result-header">
+      <div class="result-eyebrow" id="r-name-label">나의 카페 MBTI</div>
+      <div class="result-type" id="r-type"></div>
+      <span class="result-emoji" id="r-emoji"></span>
+      <div class="result-title" id="r-title"></div>
+      <div class="result-desc" id="r-desc"></div>
+    </div>
+    <div class="axis-grid" id="r-axes"></div>
+    <div class="tags-row" id="r-tags"></div>
+
+    <!-- Ranking -->
+    <div class="ranking-section" id="rankingSection">
+      <div class="ranking-title">☕ 우리 조 카페 유형 모아보기</div>
+      <div class="ranking-sub">테스트를 완료한 친구들의 유형이에요</div>
+      <div class="ranking-list" id="rankingList">
+        <div class="ranking-loading">불러오는 중...</div>
+      </div>
+    </div>
+
+    <div class="share-row">
+      <button class="share-btn" onclick="copyResult()">🔗 링크 복사</button>
+      <button class="share-btn" onclick="copyText()">📋 결과 복사</button>
+    </div>
+    <button class="restart-btn" onclick="restart()">↺ 다시 테스트하기</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "cafe-mbti-results-v1";
+
+const questions = [
+  { text: "카페에 가는 주된 이유는 무엇인가요?", axis: "P", axisName: "이용 목적",
+    a: { label: "과제나 공부할 공간이 필요해서", val: "S" },
+    b: { label: "친구와 수다 떨거나 쉬러", val: "C" } },
+  { text: "카페에서 가장 중요한 것은 무엇인가요?", axis: "P", axisName: "이용 목적",
+    a: { label: "콘센트, 넓은 책상, 조용한 분위기", val: "S" },
+    b: { label: "예쁜 인테리어, 맛있는 디저트", val: "C" } },
+  { text: "처음 가는 동네에서 카페를 고른다면?", axis: "B", axisName: "브랜드 선호",
+    a: { label: "익숙한 프랜차이즈 카페로", val: "F" },
+    b: { label: "분위기 있는 로컬 카페로", val: "E" } },
+  { text: "카페 인테리어에서 중요한 것은 무엇인가요?", axis: "B", axisName: "브랜드 선호",
+    a: { label: "깔끔하고 일관된 브랜드 느낌", val: "F" },
+    b: { label: "독특하고 그 카페만의 감성", val: "E" } },
+  { text: "음료 가격이 8,000원이라면 어떻게 느끼나요?", axis: "V", axisName: "소비 가치",
+    a: { label: "좀 비싸다, 가성비를 따진다", val: "C2" },
+    b: { label: "맛있고 특별하면 괜찮다", val: "T" } },
+  { text: "카페 음료를 고를 때 기준은 무엇인가요?", axis: "V", axisName: "소비 가치",
+    a: { label: "무난하고 가격 대비 양이 많은 것", val: "C2" },
+    b: { label: "이 카페만의 시그니처 메뉴", val: "T" } },
+  { text: "카페에 가면 주문은 어떻게 하나요?", axis: "Pa", axisName: "경험 방식",
+    a: { label: "늘 마시던 아메리카노/라떼로", val: "R" },
+    b: { label: "메뉴판을 처음부터 끝까지 훑어본다", val: "D" } },
+  { text: "새로운 카페 음료가 출시됐다면?", axis: "Pa", axisName: "경험 방식",
+    a: { label: "그냥 원래 마시던 걸로", val: "R" },
+    b: { label: "일단 새 메뉴에 도전해본다", val: "D" } }
+];
+
+const results = {
+  SFCR: { emoji: "💻", title: "스마트 카공 노마드", desc: "테이크아웃이나 카공 목적에 맞게 카페를 이용하며 확실한 프랜차이즈 인프라를 선호합니다. 가성비를 꼼꼼히 따지고 늘 마시던 익숙한 메뉴를 고수하는 편이에요.", tags: ["#카공필수", "#프랜차이즈", "#아아고정", "#효율주의"] },
+  SFCD: { emoji: "📚", title: "실속형 카공 탐험가", desc: "편리한 프랜차이즈에서 과제와 공부에 집중하지만, 가끔 새 메뉴도 도전해보는 탐험 기질도 가지고 있어요.", tags: ["#집중모드", "#가성비카페", "#신메뉴관심"] },
+  SFTR: { emoji: "☕", title: "프랜차이즈 미식가", desc: "믿을 수 있는 프랜차이즈를 선호하지만 맛에 대한 기준이 높아요. 항상 퀄리티 높은 음료를 찾는 편이에요.", tags: ["#시그니처러버", "#프랜차이즈", "#맛집탐험"] },
+  SFTD: { emoji: "🔍", title: "미식 카공 탐험가", desc: "안정적인 프랜차이즈를 기반으로 하되, 맛있는 시그니처 신메뉴라면 언제든 도전하는 열린 마음을 가졌어요.", tags: ["#신메뉴도전", "#카공+미식"] },
+  SECR: { emoji: "🌿", title: "감성 카공족", desc: "감성 넘치는 개인 카페에서 카공하는 것을 즐기지만, 가성비도 중요하고 주문은 늘 익숙한 메뉴로 하는 편이에요.", tags: ["#감성카공", "#로컬카페", "#아아한잔"] },
+  SECD: { emoji: "🗺️", title: "감성 카페 탐험가", desc: "개성 있는 감성 카페를 찾아다니며 가성비 좋은 메뉴를 탐험하는 걸 즐겨요. 새로운 카페 발견이 취미!", tags: ["#카페탐방", "#감성충전", "#가성비굿"] },
+  SETR: { emoji: "🎨", title: "감성 미식 카공·수다파", desc: "독특한 분위기의 카페에서 퀄리티 높은 음료를 즐기며 공부나 대화를 나눠요. 분위기와 맛 모두를 중시해요.", tags: ["#감성미식", "#개인카페", "#원두향기"] },
+  SETD: { emoji: "✨", title: "감성 영감 수집가", desc: "새롭고 독특한 카페를 탐험하며 영감을 얻는 것을 즐겨요. 인테리어부터 시그니처 메뉴까지 모든 것을 경험하고 싶어해요.", tags: ["#감성수집", "#카페탐험", "#시그니처도전"] },
+  CFCR: { emoji: "💬", title: "소셜 프랜차이즈 단골", desc: "친구들과 함께 익숙하고 편한 프랜차이즈에서 가성비 좋은 음료를 마시며 수다 떠는 걸 즐겨요.", tags: ["#수다파", "#프랜차이즈", "#가성비최고"] },
+  CFCD: { emoji: "🎉", title: "프랜차이즈 소셜 탐험가", desc: "프랜차이즈의 편리함을 즐기면서도 가끔 신메뉴에 도전하며 친구들과 새로운 경험을 함께 나눠요.", tags: ["#신메뉴도전", "#프랜차이즈", "#수다삼매경"] },
+  CFTR: { emoji: "🥐", title: "프리미엄 빵집 원정대", desc: "유행하는 디저트를 친구들과 함께 찾아다니며 프랜차이즈급 인프라와 시그니처 메뉴를 중시해요.", tags: ["#디저트투어", "#프랜차이즈", "#인스타감성"] },
+  CFTD: { emoji: "🔥", title: "트렌드 세터", desc: "유행하는 새로운 카페와 시그니처 메뉴를 친구들과 함께 탐험하는 것을 즐겨요. 트렌드에 가장 민감해요.", tags: ["#트렌드세터", "#신메뉴헌터", "#카페인싸"] },
+  CECR: { emoji: "🏡", title: "동네 카페 단골", desc: "동네의 아늑한 개인 카페에서 친구와 수다 떨며 가성비 좋은 음료를 즐겨요. 늘 가는 단골 카페가 있어요.", tags: ["#동네카페단골", "#수다맛집", "#가성비꼼꼼"] },
+  CECD: { emoji: "🌸", title: "감성 카페 소셜러", desc: "감성 있는 카페를 친구들과 함께 탐방하며 새로운 메뉴도 즐기는 활발한 카페 라이프를 즐겨요.", tags: ["#카페투어", "#감성충전", "#친구와함께"] },
+  CETR: { emoji: "🍓", title: "감성 미식 소셜러", desc: "감성 넘치는 개인 카페에서 퀄리티 높은 음료와 디저트를 친구들과 나누는 것을 사랑해요.", tags: ["#감성카페", "#미식소셜", "#디저트러버"] },
+  CETD: { emoji: "📸", title: "카페 인플루언서", desc: "감성 있는 카페에서 최신 시그니처 메뉴를 친구들과 탐험하며 카페 문화를 즐기는 트렌드 리더예요.", tags: ["#카페인플루언서", "#감성탐험", "#시그니처헌터"] }
+};
+
+let current = 0;
+let answers = Array(8).fill(null);
+let finalType = "";
+let userName = "";
+
+function checkName() {
+  const v = document.getElementById("nameInput").value.trim();
+  document.getElementById("startBtn").disabled = v.length === 0;
+}
+
+function startQuiz() {
+  userName = document.getElementById("nameInput").value.trim();
+  if (!userName) return;
+  document.getElementById("intro").style.display = "none";
+  document.getElementById("quiz").style.display = "block";
+  render();
+}
+
+function render() {
+  const q = questions[current];
+  document.getElementById("qnum").textContent = `${current + 1} / 8`;
+  document.getElementById("axis-tag").textContent = q.axisName;
+  document.getElementById("qtext").textContent = q.text;
+  document.getElementById("opt-a-text").textContent = q.a.label;
+  document.getElementById("opt-b-text").textContent = q.b.label;
+  document.getElementById("pbar").style.width = `${(current / 8) * 100}%`;
+  const oa = document.getElementById("opt-a");
+  const ob = document.getElementById("opt-b");
+  oa.className = "option-btn" + (answers[current] === "a" ? " selected" : "");
+  ob.className = "option-btn" + (answers[current] === "b" ? " selected" : "");
+  document.getElementById("prevBtn").disabled = current === 0;
+  const nb = document.getElementById("nextBtn");
+  nb.disabled = answers[current] === null;
+  nb.textContent = current === 7 ? "결과 보기 →" : "다음 →";
+}
+
+function selectOpt(k) {
+  answers[current] = k;
+  render();
+}
+
+function goNext() {
+  if (answers[current] === null) return;
+  if (current === 7) { showResult(); return; }
+  current++;
+  render();
+}
+
+function goBack() {
+  if (current > 0) { current--; render(); }
+}
+
+async function showResult() {
+  const sm = { P: { S: 0, C: 0 }, B: { F: 0, E: 0 }, V: { C2: 0, T: 0 }, Pa: { R: 0, D: 0 } };
+  questions.forEach((q, i) => {
+    if (answers[i]) sm[q.axis][questions[i][answers[i]].val]++;
+  });
+  const P = sm.P.S >= sm.P.C ? "S" : "C";
+  const B = sm.B.F >= sm.B.E ? "F" : "E";
+  const V = sm.V.C2 >= sm.V.T ? "C" : "T";
+  const Pa = sm.Pa.R >= sm.Pa.D ? "R" : "D";
+  finalType = P + B + V + Pa;
+  const r = results[finalType];
+
+  document.getElementById("r-name-label").textContent = `${userName}의 카페 MBTI`;
+  document.getElementById("r-type").textContent = finalType;
+  document.getElementById("r-emoji").textContent = r.emoji;
+  document.getElementById("r-title").textContent = r.title;
+  document.getElementById("r-desc").textContent = r.desc;
+
+  const axisInfo = [
+    { label: "이용 목적", letter: P, val: P === "S" ? "Study" : "Chat" },
+    { label: "브랜드 선호", letter: B, val: B === "F" ? "Franchise" : "Experience" },
+    { label: "소비 가치", letter: V, val: V === "C" ? "Cost" : "Taste" },
+    { label: "경험 방식", letter: Pa, val: Pa === "R" ? "Routine" : "Discovery" }
+  ];
+  document.getElementById("r-axes").innerHTML = axisInfo.map(a =>
+    `<div class="axis-card">
+      <div class="axis-card-label">${a.label}</div>
+      <div class="axis-card-val">${a.val} <span class="axis-card-letter">${a.letter}</span></div>
+    </div>`
+  ).join("");
+
+  document.getElementById("r-tags").innerHTML = r.tags.map(t =>
+    `<span class="result-tag">${t}</span>`
+  ).join("");
+
+  document.getElementById("pbar").style.width = "100%";
+  document.getElementById("quiz").style.display = "none";
+  document.getElementById("result").style.display = "block";
+
+  await saveAndLoadRanking();
+}
+
+async function saveAndLoadRanking() {
+  document.getElementById("rankingList").innerHTML = '<div class="ranking-loading">저장 중...</div>';
+  try {
+    // 저장
+    await window.storage.set(`result:${userName}`, JSON.stringify({
+      name: userName,
+      type: finalType,
+      emoji: results[finalType].emoji,
+      title: results[finalType].title,
+      time: Date.now()
+    }), true);
+  } catch(e) {}
+  await loadRanking();
+}
+
+async function loadRanking() {
+  document.getElementById("rankingList").innerHTML = '<div class="ranking-loading">불러오는 중...</div>';
+  try {
+    const keysResult = await window.storage.list("result:", true);
+    if (!keysResult || !keysResult.keys || keysResult.keys.length === 0) {
+      document.getElementById("rankingList").innerHTML = '<div class="ranking-empty">아직 테스트를 완료한 친구가 없어요 😢</div>';
+      return;
+    }
+    const entries = [];
+    for (const key of keysResult.keys) {
+      try {
+        const val = await window.storage.get(key, true);
+        if (val && val.value) {
+          const data = JSON.parse(val.value);
+          entries.push(data);
+        }
+      } catch(e) {}
+    }
+    entries.sort((a, b) => a.time - b.time);
+    if (entries.length === 0) {
+      document.getElementById("rankingList").innerHTML = '<div class="ranking-empty">아직 테스트를 완료한 친구가 없어요 😢</div>';
+      return;
+    }
+    document.getElementById("rankingList").innerHTML = entries.map((e, i) => {
+      const isMe = e.name === userName;
+      const r = results[e.type] || {};
+      return `<div class="ranking-item ${isMe ? 'me' : ''}">
+        <span class="rank-num">${i + 1}</span>
+        <span class="rank-emoji">${e.emoji || '☕'}</span>
+        <div class="rank-info">
+          <div class="rank-name ${isMe ? 'me-name' : ''}">${e.name}${isMe ? ' (나)' : ''}</div>
+          <div class="rank-type-label">${r.title || e.title || ''}</div>
+        </div>
+        <span class="rank-badge">${e.type}</span>
+      </div>`;
+    }).join("");
+  } catch(e) {
+    document.getElementById("rankingList").innerHTML = '<div class="ranking-empty">불러오기에 실패했어요 😢</div>';
+  }
+}
+
+function copyResult() {
+  const url = window.location.href.split('?')[0];
+  navigator.clipboard.writeText(url).then(() => showToast("링크가 복사되었어요! 🔗"));
+}
+
+function copyText() {
+  const r = results[finalType];
+  const text = `☕ ${userName}의 카페 MBTI는 ${finalType}!\n${r.emoji} ${r.title}\n\n${r.desc}\n\n나도 테스트해보기 → ${window.location.href.split('?')[0]}`;
+  navigator.clipboard.writeText(text).then(() => showToast("결과가 복사되었어요! 📋"));
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2500);
+}
+
+function restart() {
+  current = 0;
+  answers = Array(8).fill(null);
+  finalType = "";
+  userName = "";
+  document.getElementById("nameInput").value = "";
+  document.getElementById("startBtn").disabled = true;
+  document.getElementById("result").style.display = "none";
+  document.getElementById("intro").style.display = "block";
+}
+</script>
+</body>
+</html>
